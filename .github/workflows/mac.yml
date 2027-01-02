@@ -1,9 +1,13 @@
 name: Build and try the Mac app
 on: { push: { branches: [mac-build] } }
+concurrency: { group: mac, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps: [{ run: uname -a }]
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +22,7 @@ jobs:
         with: { name: dmg, path: app/out/*.dmg, compression-level: 0 }
   try:
     needs: build
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel, macos-14] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
