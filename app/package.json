@@ -1,7 +1,7 @@
 {
   "name": "friendmeet-app",
   "productName": "FRIENDMEET",
-  "version": "0.48.1",
+  "version": "0.50.0",
   "description": "A place for your friends to talk",
   "author": "FRIENDMEET",
   "private": true,
