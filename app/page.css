@@ -1,0 +1,25 @@
+:root { color-scheme: dark; --text: #e6f2ef; --muted: #a9c9c9; --lamp: #ffc75a; }
+@font-face { font-family: Gabarito; src: url(fonts/gabarito.woff2); font-weight: 400 900; }
+@font-face { font-family: Atkinson; src: url(fonts/atkinson.woff2); font-weight: 200 800; }
+body { margin: 0; padding: 24px; background: #15353f; color: var(--text); font: 1rem/1.45 Atkinson, sans-serif; }
+h1, h2, button { font-family: Gabarito, sans-serif; font-weight: 600; }
+h1 { margin: 0 0 16px; font-size: 1.5rem; } h2 { margin: 0 0 8px; font-size: 1.125rem; }
+p { margin: 0 0 12px; } .hint { color: var(--muted); font-size: 0.875rem; } .error { color: #ff9c8a; }
+section { padding: 20px 0; border-top: 1px solid #2f6370; }
+a { color: var(--lamp); }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+input, select { box-sizing: border-box; width: 100%; margin-bottom: 12px; padding: 10px 12px; border: 1px solid #5f8f9b; border-radius: 10px; background: #0f2a33; color: inherit; font: inherit; }
+button { padding: 9px 16px; border: 0; border-radius: 10px; background: #285864; color: inherit; font-size: 1rem; cursor: pointer; }
+button.main { background: var(--lamp); color: #0f2a33; } button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+ol { margin: 0 0 12px; padding-left: 20px; } li { margin-bottom: 6px; } code { user-select: all; overflow-wrap: anywhere; color: var(--lamp); }
+[hidden] { display: none !important; }
+.middle { min-height: calc(100vh - 48px); display: grid; place-content: center; max-width: 420px; margin: auto; }
+.panel { box-sizing: border-box; height: 100vh; padding: 20px; border: 2px solid var(--lamp); overflow: hidden; -webkit-app-region: drag; }
+.panel button { flex: none; -webkit-app-region: no-drag; } .panel h2 { overflow-wrap: anywhere; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.row { display: flex; justify-content: flex-end; gap: 10px; }
+.panel:has(.bar:not([hidden])) { padding: 0 8px 0 16px; }
+.bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar p { min-width: 0; margin: 0; display: grid; } .bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar.has-more { flex-wrap: wrap; align-content: center; gap: 6px 12px; } .bar.has-more > p { flex: 1; } #needs { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; } #needs[hidden] { display: none; } #needs p { white-space: normal; }

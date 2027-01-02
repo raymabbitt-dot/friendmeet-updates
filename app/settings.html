@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta http-equiv="Content-Security-Policy" content="default-src 'self'" /><title>FRIENDMEET settings</title><link rel="stylesheet" href="page.css" /></head>
+<body>
+<h1>Settings</h1>
+<section id="joined" hidden>
+  <h2>Connected to a friend's FRIENDMEET</h2>
+  <p><code id="address"></code></p>
+  <button id="use-mine">Use this computer instead</button>
+</section>
+<section id="sharing">
+  <h2>Let friends connect</h2>
+  <div id="share-off">
+    <p>Gives this computer a web address that stays the same, so friends anywhere can join with an invite link. It uses Tailscale, which is free. Friends don't need to install Tailscale.</p>
+    <p class="hint">Friends can connect while this computer is on and FRIENDMEET is running. Only people with an invite link can make an account.</p>
+    <button id="turn-on" class="main">Turn on</button>
+  </div>
+  <div id="share-on" hidden>
+    <p>On. Your address is <code id="share"></code></p>
+    <p class="hint">Invite links you make now will work for friends on other computers. The very first visit can take a minute or two to start working. Closing the window keeps FRIENDMEET running <span id="tray-where">near the clock. To stop it, right-click its icon there and choose Quit.</span></p>
+    <button id="turn-off">Turn off</button>
+  </div>
+  <div id="share-note" role="status"></div>
+</section>
+<section>
+  <h2>Join a friend's FRIENDMEET</h2>
+  <form id="join"><label for="link">Paste their invite link</label><input id="link" required autocomplete="off" placeholder="https://" /><p class="hint">If you're signed in, your account comes with you, with the same username and password. Servers and messages made on this computer stay on it.</p><p class="error" role="alert" hidden></p><button>Join</button></form>
+</section>
+<section id="backups">
+  <h2>Backups</h2>
+  <p>FRIENDMEET backs up once a day while it's running: accounts, servers, messages and files. It keeps the last 7 days.</p>
+  <p>They're in <code id="backup-folder"></code></p>
+  <p id="backup-tip" class="hint">That's on this computer. To be safe if it breaks or gets lost, pick a folder on a USB drive or in OneDrive. Anyone who can open the folder can read your group's messages, so keep it private.</p>
+  <p id="backup-last"></p>
+  <p id="backup-note" role="status"></p>
+  <div class="buttons"><button id="back-up">Back up now</button><button id="backup-choose">Change folder</button></div>
+  <form id="go-back"><label for="backup-pick">Go back to an earlier backup</label><select id="backup-pick"></select><button>Go back</button></form>
+</section>
+<section id="google">
+  <h2>Google sign-in</h2>
+  <p id="google-on" hidden>Google sign-in is set up. Enter new details only if you want to replace them.</p>
+  <ol>
+    <li>Open <a href="https://console.cloud.google.com/auth/clients" target="_blank">Google's Clients page</a> and create a client of type Web application.</li>
+    <li>Add this as an authorized redirect URI: <code id="redirect"></code></li>
+    <li>Paste what Google shows you here. Never send the secret to anyone.</li>
+  </ol>
+  <form id="google-form"><label for="id">Client ID</label><input id="id" required autocomplete="off" /><label for="secret">Client secret</label><input id="secret" type="password" required autocomplete="off" /><p class="error" role="alert" hidden></p><p class="done" role="status" hidden>Saved. The Google button is on the sign-in page.</p><button>Save</button></form>
+</section>
+<section>
+  <h2>Updates</h2>
+  <p>You have version <span id="version"></span>. FRIENDMEET also looks for updates by itself every few minutes.</p>
+  <p id="update-note" role="status"></p>
+  <button id="check">Check for updates</button>
+  <button id="restart" hidden>Restart to update</button>
+</section>
+<script src="settings.js"></script></body></html>

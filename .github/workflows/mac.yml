@@ -1,0 +1,35 @@
+name: Build and try the Mac app
+on: { push: { branches: [mac-build] } }
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --no-audit --no-fund
+        working-directory: app
+      - run: npx electron-builder --mac --publish never
+        working-directory: app
+      - run: |
+          hdiutil attach app/out/*.dmg -mountpoint /tmp/dmg && ditto /tmp/dmg/FRIENDMEET.app /tmp/FRIENDMEET.app
+          codesign --verify --deep --strict --verbose=2 /tmp/FRIENDMEET.app; codesign -dv /tmp/FRIENDMEET.app; lipo -archs /tmp/FRIENDMEET.app/Contents/MacOS/FRIENDMEET; plutil -p /tmp/FRIENDMEET.app/Contents/Info.plist | grep -iE "usage|scheme|friendmeet|Minimum"; ls -la app/out
+      - uses: actions/upload-artifact@v4
+        with: { name: dmg, path: app/out/*.dmg, compression-level: 0 }
+  try:
+    needs: build
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel, macos-14] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dmg }
+      - run: |
+          hdiutil attach *.dmg -mountpoint /tmp/dmg && ditto /tmp/dmg/FRIENDMEET.app /Applications/FRIENDMEET.app
+          mkdir try-it && cd try-it && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1 @electron/asar@3 && cp ../try.mjs . && node try.mjs
+      - if: always()
+        run: screencapture -x shots-screen.png || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "shots-${{ matrix.os }}", path: "**/shots*" }
