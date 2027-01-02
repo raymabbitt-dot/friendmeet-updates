@@ -43,16 +43,16 @@ try {
   }
   const mic = await Promise.race([win.evaluate(() => navigator.mediaDevices.getUserMedia({ audio: true }).then((m) => m.getTracks().map((t) => t.label), (e) => e.name)), new Promise((r) => setTimeout(() => r('still waiting for an answer to the Mac\'s question'), 8000))]);
   say('microphone', JSON.stringify(mic));
+  // A link from the browser after signing in with Google.
+  await win.evaluate(() => { window.codes = []; friendmeetApp.onGoogle((c) => window.codes.push(c)); });
+  await app.evaluate(({ app }) => app.emit('open-url', { preventDefault() {} }, `friendmeet://google/${'a'.repeat(43)}`));
+  await win.waitForFunction(() => window.codes.length === 1); say('links work');
   // Settings, which say different things on a Mac.
   const opened = app.waitForEvent('window'); await win.evaluate(() => friendmeetApp.openSettings()); const set = await opened;
   await set.getByRole('button', { name: 'Check for updates' }).click(); await set.waitForFunction(() => document.querySelector('#update-note').textContent.trim().length > 8, null, { timeout: 30_000 }); await set.waitForTimeout(3000);
   say('update check:', await set.locator('#update-note').textContent());
   await set.getByRole('button', { name: 'Turn on' }).click(); await set.waitForFunction(() => /Mac/.test(document.querySelector('#share-note').textContent), null, { timeout: 15_000 });
   await set.screenshot({ path: 'shots/3-settings.png' }); say('sharing note:', (await set.locator('#share-note').textContent()).slice(0, 90));
-  // A link from the browser after signing in with Google.
-  await win.evaluate(() => { window.codes = []; friendmeetApp.onGoogle((c) => window.codes.push(c)); });
-  await app.evaluate(({ app }) => app.emit('open-url', { preventDefault() {} }, `friendmeet://google/${'a'.repeat(43)}`));
-  await win.waitForFunction(() => window.codes.length === 1); say('links work');
 } catch (e) { stop(e); } finally { await win.screenshot({ path: 'shots/4-last.png' }).catch(() => {}); if (existsSync(join(data, 'log.txt'))) console.log(readFileSync(join(data, 'log.txt'), 'utf8').slice(-3000)); look('closing'); await app.evaluate(({ app }) => app.exit(0)).catch(() => {}); }
 // An update in the updates folder is what runs next time.
 const next = join(data, 'updates', '9.0.0');
