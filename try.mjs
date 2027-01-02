@@ -3,13 +3,19 @@ import { _electron } from 'playwright-core';
 import { extractAll } from '@electron/asar';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, release } from 'node:os';
+import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 const exe = '/Applications/FRIENDMEET.app/Contents/MacOS/FRIENDMEET';
 const data = mkdtempSync(join(tmpdir(), 'fm-'));
 const say = (...a) => console.log('·', ...a);
+// Whatever goes wrong, say so, show the screen and stop, rather than wait for an app that won't close.
+const look = (why) => { say(why); try { if (existsSync(join(data, 'log.txt'))) console.log(readFileSync(join(data, 'log.txt'), 'utf8').slice(-3000)); execSync('screencapture -x -t jpg /tmp/s.jpg && sips -Z 900 -s formatOptions 45 /tmp/s.jpg >/dev/null'); console.log('SCREEN ' + readFileSync('/tmp/s.jpg').toString('base64').replace(/.{4000}/g, '$&\nSCREEN ')); } catch (e) { say('no picture', e.message); } };
+const stop = (e) => { look(`STOPPED ${e?.stack ?? e}`); process.exit(1); };
+process.on('uncaughtException', stop); process.on('unhandledRejection', stop);
+setTimeout(() => stop('took too long'), 240_000).unref();
 say('Darwin', release(), process.arch);
-const open = async () => { const app = await _electron.launch({ executablePath: exe, env: { ...process.env, FRIENDMEET_DATA: data }, timeout: 60_000 }); const win = await app.firstWindow(); win.on('pageerror', (e) => say('PAGE ERROR', e.message)); return [app, win]; };
+const open = async () => { const app = await _electron.launch({ executablePath: exe, env: { ...process.env, FRIENDMEET_DATA: data }, timeout: 60_000 }); for (const s of [app.process().stdout, app.process().stderr]) s.on('data', (d) => say('APP', String(d).trim().slice(0, 600))); say('started'); const win = await app.firstWindow(); say('first window', win.url()); win.on('pageerror', (e) => say('PAGE ERROR', e.message)); return [app, win]; };
 mkdirSync('shots');
 let [app, win] = await open();
 try {
@@ -47,7 +53,7 @@ try {
   await win.evaluate(() => { window.codes = []; friendmeetApp.onGoogle((c) => window.codes.push(c)); });
   await app.evaluate(({ app }) => app.emit('open-url', { preventDefault() {} }, `friendmeet://google/${'a'.repeat(43)}`));
   await win.waitForFunction(() => window.codes.length === 1); say('links work');
-} finally { await win.screenshot({ path: 'shots/4-last.png' }).catch(() => {}); if (existsSync(join(data, 'log.txt'))) console.log(readFileSync(join(data, 'log.txt'), 'utf8').slice(-3000)); await app.close().catch(() => {}); }
+} catch (e) { stop(e); } finally { await win.screenshot({ path: 'shots/4-last.png' }).catch(() => {}); if (existsSync(join(data, 'log.txt'))) console.log(readFileSync(join(data, 'log.txt'), 'utf8').slice(-3000)); look('closing'); await app.evaluate(({ app }) => app.exit(0)).catch(() => {}); }
 // An update in the updates folder is what runs next time.
 const next = join(data, 'updates', '9.0.0');
 extractAll('/Applications/FRIENDMEET.app/Contents/Resources/app.asar', next);
@@ -60,4 +66,4 @@ await new Promise((r) => setTimeout(r, 1500));
 const state = JSON.parse(readFileSync(join(data, 'updates', 'state.json'), 'utf8')); say('after an update', JSON.stringify(state)); assert.equal(state.tries, 0);
 const o2 = app.waitForEvent('window'); await win.evaluate(() => friendmeetApp.openSettings()); const s2 = await o2; await s2.waitForFunction(() => document.querySelector('#version').textContent); assert.equal(await s2.locator('#version').textContent(), '9.0.0');
 await win.screenshot({ path: 'shots/5-updated.png' });
-await app.close(); say('ALL GOOD');
+say('ALL GOOD'); process.exit(0);
