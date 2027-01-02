@@ -44,9 +44,11 @@ try {
   const mic = await Promise.race([win.evaluate(() => navigator.mediaDevices.getUserMedia({ audio: true }).then((m) => m.getTracks().map((t) => t.label), (e) => e.name)), new Promise((r) => setTimeout(() => r('still waiting for an answer to the Mac\'s question'), 8000))]);
   say('microphone', JSON.stringify(mic));
   // A link from the browser after signing in with Google.
-  await win.evaluate(() => { window.codes = []; friendmeetApp.onGoogle((c) => window.codes.push(c)); });
+  // The page hands the code to the host, and starts over signed in, or the same as before for a made-up one like this.
+  const again = win.waitForEvent('load', { timeout: 15_000 });
+  const asked = win.waitForRequest((r) => r.method() === 'POST' && /google/.test(r.url()), { timeout: 15_000 });
   await app.evaluate(({ app }) => app.emit('open-url', { preventDefault() {} }, `friendmeet://google/${'a'.repeat(43)}`));
-  await win.waitForFunction(() => window.codes.length === 1); say('links work');
+  say('link handed over to', new URL((await asked).url()).pathname); await again; await win.waitForTimeout(1500); say('links work');
   // Settings, which say different things on a Mac.
   const opened = app.waitForEvent('window'); await win.evaluate(() => friendmeetApp.openSettings()); const set = await opened;
   await set.getByRole('button', { name: 'Check for updates' }).click(); await set.waitForFunction(() => document.querySelector('#update-note').textContent.trim().length > 8, null, { timeout: 30_000 }); await set.waitForTimeout(3000);
