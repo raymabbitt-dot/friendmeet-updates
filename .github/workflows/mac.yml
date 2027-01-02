@@ -3,34 +3,30 @@ on: { push: { branches: [mac-build] } }
 concurrency: { group: mac, cancel-in-progress: true }
 permissions: { contents: read }
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    steps: [{ run: uname -a }]
   build:
-    runs-on: macos-26
-    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --no-audit --no-fund
         working-directory: app
-      - run: npx electron-builder --mac --publish never
-        working-directory: app
       - run: |
-          hdiutil attach app/out/*.dmg -mountpoint /tmp/dmg && ditto /tmp/dmg/FRIENDMEET.app /tmp/FRIENDMEET.app
-          codesign --verify --deep --strict --verbose=2 /tmp/FRIENDMEET.app; codesign -dv /tmp/FRIENDMEET.app; lipo -archs /tmp/FRIENDMEET.app/Contents/MacOS/FRIENDMEET; plutil -p /tmp/FRIENDMEET.app/Contents/Info.plist | grep -iE "usage|scheme|friendmeet|Minimum"; ls -la app/out
+          curl -sL https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz | tar xz -C /tmp
+          RCODESIGN=$(ls /tmp/apple-codesign-*/rcodesign) scripts/package-mac.sh
       - uses: actions/upload-artifact@v4
-        with: { name: dmg, path: app/out/*.dmg, compression-level: 0 }
+        with: { name: mac, path: app/out/mac/*.zip, compression-level: 0 }
   try:
     needs: build
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-26, chip: apple }, { os: macos-15, chip: apple }, { os: macos-15-intel, chip: intel }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: dmg }
+        with: { name: mac }
       - run: |
-          hdiutil attach *.dmg -mountpoint /tmp/dmg && ditto /tmp/dmg/FRIENDMEET.app /Applications/FRIENDMEET.app
+          ditto -xk FRIENDMEET-*-mac-${{ matrix.chip }}.zip /Applications
+          A=/Applications/FRIENDMEET.app; codesign --verify --deep --strict --verbose=2 $A; codesign -dv $A; spctl -a -vv $A || true
           mkdir try-it && cd try-it && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1 @electron/asar@3 && cp ../try.mjs . && node try.mjs
       - if: always()
         run: screencapture -x shots-screen.png || true

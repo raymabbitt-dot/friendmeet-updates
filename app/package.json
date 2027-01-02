@@ -59,47 +59,17 @@
       "icon": "icon-mac.png",
       "category": "public.app-category.social-networking",
       "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "universal"
-          ]
-        }
+        "dir"
       ],
-      "identity": "-",
+      "identity": null,
       "hardenedRuntime": false,
       "minimumSystemVersion": "12.0",
-      "files": [
-        "!*.dll",
-        "!*.node"
-      ],
-      "artifactName": "FRIENDMEET-${version}-mac.${ext}",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "Your friends hear you in calls and voice notes.",
         "NSCameraUsageDescription": "Your friends see you in calls when you turn your camera on.",
         "NSAudioCaptureUsageDescription": "Your friends hear your computer's sound when you share it with your screen.",
         "NSLocalNetworkUsageDescription": "Calls with friends on the same network go straight to them."
       }
-    },
-    "dmg": {
-      "title": "FRIENDMEET",
-      "window": {
-        "width": 540,
-        "height": 360
-      },
-      "contents": [
-        {
-          "x": 150,
-          "y": 170,
-          "type": "file"
-        },
-        {
-          "x": 390,
-          "y": 170,
-          "type": "link",
-          "path": "/Applications"
-        }
-      ]
     }
   },
   "minimumShell": "0.3.0"
