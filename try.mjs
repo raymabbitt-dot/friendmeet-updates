@@ -26,7 +26,7 @@ try {
   say('opened', win.url(), await app.evaluate(({ app }) => app.getVersion()));
   const menu = await app.evaluate(({ Menu }) => Menu.getApplicationMenu().items.map((m) => [m.label, m.submenu.items.map((i) => `${i.label} ${i.accelerator ?? ''}`.trim())]));
   say('menu', JSON.stringify(menu));
-  const made = await win.evaluate(async () => { const r = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'mac', displayName: 'Mac', password: 'a long password 1' }) }); return [r.status, await r.text()]; });
+  const made = await win.evaluate(async () => { const r = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'mac', email: 'mac@example.com', displayName: 'Mac', password: 'a long password 1' }) }); return [r.status, await r.text()]; });
   say('register', made[0]); assert.ok(made[0] < 300, made[1]);
   await win.reload(); await win.waitForTimeout(3000); await win.screenshot({ path: 'shots/2-in.png' });
   const has = await win.evaluate(() => ({ platform: friendmeetApp.platform, walls: typeof friendmeetApp.wallpapers, screen: typeof friendmeetApp.screenSettings }));
